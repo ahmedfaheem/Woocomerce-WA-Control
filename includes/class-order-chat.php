@@ -146,6 +146,7 @@ class WAMC_CRM {
             transition:background .15s;
         }
         .wamc-notif-item:hover { background:#f5f5f5; }
+        .wamc-notif-preview { margin-top:4px; font-size:13px; color:#667; line-height:1.4; word-break:break-word; }
         ';
     }
 
@@ -171,7 +172,7 @@ class WAMC_CRM {
                     else { \$('.wamc-notif-popup').append('<span class=\"wamc-notif-badge\">'+total+'</span>'); }
                     \$('.wamc-notif-list').html('');
                     r.data.forEach(function(n){
-                        \$('.wamc-notif-list').append('<a class=\"wamc-notif-item\" href=\"post.php?post='+n.order_id+'&action=edit\">' + n.message + '</a>');
+                        var \$a = \$('<a class=\"wamc-notif-item\"></a>').attr('href','post.php?post='+n.order_id+'&action=edit'); \$('<strong></strong>').text('#'+n.order_id+' — '+n.name+' ('+n.count+')').appendTo(\$a); if(n.preview){ \$('<div class=\"wamc-notif-preview\"></div>').text(n.preview).appendTo(\$a); } \$('.wamc-notif-list').append(\$a);
                     });
                 });
             }
@@ -203,8 +204,19 @@ class WAMC_CRM {
         foreach ( $rows as $row ) {
             $o    = wc_get_order( (int) $row['order_id'] );
             $name = $o ? $o->get_formatted_billing_full_name() : '';
+            $latest = (string) $wpdb->get_var( $wpdb->prepare(
+                "SELECT message FROM $table WHERE status='unread' AND order_id = %d ORDER BY id DESC LIMIT 1",
+                (int) $row['order_id']
+            ) );
+            $latest = trim( preg_replace( '/\s+/', ' ', $latest ) );
+            if ( mb_strlen( $latest ) > 80 ) {
+                $latest = mb_substr( $latest, 0, 80 ) . '…';
+            }
             $response[] = [
                 'order_id' => $row['order_id'],
+                'count'    => (int) $row['cnt'],
+                'name'     => trim( $name ),
+                'preview'  => $latest,
                 'message'  => '#' . $row['cnt'] . ' رسائل من "' . trim( $name ) . '"',
             ];
         }
