@@ -89,8 +89,8 @@ class WAMC_CRM {
 
         wp_enqueue_script( 'jquery' );
 
-        // Inline styles for the notification popup (orders list)
-        if ( $is_order_list ) {
+        // Inline styles for the notification popup (orders list + order edit)
+        if ( $is_order_list || $is_order_edit ) {
             wp_add_inline_style( 'wp-admin', self::popup_css() );
             wp_add_inline_script( 'jquery', self::popup_js() );
         }
@@ -100,7 +100,7 @@ class WAMC_CRM {
 
     public static function render_notification_popup(): void {
         $screen = get_current_screen();
-        if ( ! $screen || ! in_array( $screen->id, [ 'edit-shop_order', 'woocommerce_page_wc-orders' ], true ) ) {
+        if ( ! $screen || ! in_array( $screen->id, [ 'edit-shop_order', 'shop_order', 'woocommerce_page_wc-orders' ], true ) ) {
             return;
         }
 
